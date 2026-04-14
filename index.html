@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Portal — Humming Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--surface2:#fafaf8;--hover:#f2f2f0;--border:#e5e5e0;--border-l:#d5d5d0;--accent:#000;--accent-l:#333;--yellow:#fff200;--text:#1a1a1a;--text-m:#6b6b6b;--text-d:#aaa;--green:#1a8a5c;--red:#c0392b;--orange:#c27a00;--blue:#2563a8;--radius:12px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border-l);border-radius:8px}
+.portal{min-height:100vh}
+.topbar{background:var(--accent);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-text{font-size:14px;font-weight:600;color:#fff}
+.topbar-text span{font-weight:400;color:rgba(255,255,255,.5);font-size:12px;margin-left:6px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-user{font-size:13px;color:rgba(255,255,255,.7)}
+.topbar-signout{background:none;border:1.5px solid #e74c3c;border-radius:6px;color:#e74c3c;font-size:11px;padding:5px 12px;cursor:pointer;font-family:inherit}
+.topbar-signout:hover{border-color:#c0392b;color:#fff;background:#c0392b}
+.nav-tabs{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:0;overflow-x:auto}
+.nav-tab{padding:13px 22px;background:none;border:none;border-bottom:2px solid transparent;font-size:14px;font-weight:500;color:var(--text-m);cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.content{max-width:1100px;margin:0 auto;padding:28px 24px;min-height:calc(100vh - 100px)}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.login-card{width:400px;background:var(--surface);border-radius:16px;padding:44px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,.04)}
+.login-card .brand{display:flex;flex-direction:column;align-items:center;margin-bottom:32px;text-align:center}
+.login-card .brand h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.login-card .brand p{font-size:13px;color:var(--text-m)}
+.login-card label{font-size:11px;color:var(--text-m);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.login-card input{width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:15px;outline:none;font-family:inherit;margin-bottom:16px}
+.login-card input:focus{border-color:var(--accent)}
+.login-err{color:var(--red);font-size:14px;margin-bottom:10px;text-align:center}
+.btn{font-family:inherit;cursor:pointer;font-size:14px;padding:9px 20px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-m);font-weight:500;transition:all .15s}
+.btn:hover{background:var(--hover);color:var(--text)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.btn-primary:hover{background:#000 !important;color:#fff !important}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-approve{background:rgba(26,138,92,.1);color:var(--green);border:2px solid rgba(26,138,92,.25);font-size:14px;padding:10px 22px;font-weight:600;border-radius:var(--radius-sm)}
+.btn-approve:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-changes{background:rgba(194,122,0,.1);color:var(--orange);border:2px solid rgba(194,122,0,.25);font-size:14px;padding:10px 22px;font-weight:600;border-radius:var(--radius-sm)}
+.btn-changes:hover{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn-reject{background:rgba(192,57,43,.08);color:var(--red);border:2px solid rgba(192,57,43,.2);font-size:14px;padding:10px 22px;font-weight:600;border-radius:var(--radius-sm)}
+.btn-reject:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-approve.selected{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-changes.selected{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn-reject.selected{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-approve.dimmed,.btn-changes.dimmed,.btn-reject.dimmed{opacity:.3}
+.sec-hdr{margin-bottom:20px}
+.sec-hdr h2{font-size:24px;font-weight:600}.sec-hdr .sub{font-size:14px;color:var(--text-m);margin-top:4px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.m-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.m-label{font-size:11px;color:var(--text-m);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.m-val{font-size:24px;font-weight:600}.m-sub{font-size:11px;color:var(--text-d);margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap}
+.badge .dot{width:6px;height:6px;border-radius:50%}
+.b-green{background:rgba(26,138,92,.1);color:var(--green)}.b-green .dot{background:var(--green)}
+.b-orange{background:rgba(194,122,0,.1);color:var(--orange)}.b-orange .dot{background:var(--orange)}
+.b-red{background:rgba(192,57,43,.08);color:var(--red)}.b-red .dot{background:var(--red)}
+.b-blue{background:rgba(37,99,168,.08);color:var(--blue)}.b-blue .dot{background:var(--blue)}
+.b-gray{background:rgba(107,107,107,.08);color:var(--text-m)}.b-gray .dot{background:var(--text-m)}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.ad-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .15s;cursor:pointer}
+.ad-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.ad-card.review-card{border:1.5px solid rgba(194,122,0,.35);background:rgba(194,122,0,.02)}
+.ad-card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.ad-card-ref{font-size:13px;font-weight:600;color:var(--text-m);font-family:monospace}
+.ad-card-body{padding:18px}
+.ad-card-hook{font-size:15px;font-weight:500;line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ad-card-hl{font-size:14px;color:var(--text-m);margin-bottom:4px}
+.ad-card-cta{display:inline-block;margin-top:8px;padding:3px 10px;background:rgba(0,0,0,.04);border-radius:4px;font-size:12px;font-weight:600;color:var(--accent)}
+.ad-card-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.ad-card-angle{font-size:12px;color:var(--text-d)}
+.overlay{position:fixed;inset:0;z-index:100;display:none;justify-content:flex-end}
+.overlay.open{display:flex}
+.overlay-bg{position:absolute;inset:0;background:rgba(0,0,0,.2)}
+.panel{position:relative;width:580px;max-width:94vw;background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;animation:slideIn .2s ease;box-shadow:-8px 0 30px rgba(0,0,0,.06)}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+.panel-hdr h3{font-size:17px;font-weight:600}.panel-close{background:none;border:none;color:var(--text-m);font-size:22px;cursor:pointer;padding:4px 8px}
+.panel-close:hover{color:var(--text)}
+.panel-body{padding:20px}
+.field{margin-bottom:14px}.field-label{font-size:12px;color:var(--text-m);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.field-val{font-size:14px;line-height:1.5}
+.ad-preview{padding:18px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);margin:16px 0}
+.ad-preview .label{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;font-weight:600}
+.ad-preview .body{font-size:14px;line-height:1.65;white-space:pre-wrap;margin-bottom:14px}
+.ad-preview .below{border-top:1px solid var(--border);padding-top:12px}
+.ad-preview .hl{font-size:16px;font-weight:600}.ad-preview .desc{font-size:13px;color:var(--text-m);margin-top:2px}
+.ad-preview .cta-tag{display:inline-block;margin-top:8px;padding:5px 16px;background:var(--accent);color:#fff;border-radius:6px;font-size:13px;font-weight:600}
+.approval-bar{margin-top:20px;padding:20px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)}
+.approval-bar h4{font-size:15px;font-weight:600;margin-bottom:14px}
+.approval-btns{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.approval-feedback{width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;resize:vertical;min-height:70px;display:none}
+.approval-feedback.show{display:block}
+.approval-feedback:focus{border-color:var(--accent)}
+.approval-submit{margin-top:12px;display:none;width:100%;padding:12px 0;font-size:15px;font-weight:600;background:var(--accent);color:#fff;border-color:var(--accent)}
+.approval-submit.show{display:block}
+.approval-submit:hover{background:#000;color:#fff}
+.loader-wrap{padding:60px;text-align:center}
+.spinner{display:inline-block;width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{margin-top:12px;font-size:14px;color:var(--text-m)}
+.empty{padding:40px;text-align:center;color:var(--text-m);font-size:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;z-index:200;animation:toastIn .3s ease;font-family:inherit}
+.toast-ok{background:var(--green);color:#fff}.toast-err{background:var(--red);color:#fff}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.status-filters{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.sf{padding:6px 16px;background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--text-m);font-size:13px;cursor:pointer;font-family:inherit;transition:all .12s}
+.sf:hover{border-color:var(--border-l)}.sf.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filter-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:20px 24px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;flex-wrap:wrap}
+.filter-bar .fb-group{display:flex;flex-direction:column;gap:10px}
+.filter-bar .fb-label{font-size:11px;font-weight:600;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;line-height:1}
+.filter-bar .fb-checks{display:flex;align-items:center;gap:20px;min-height:40px}
+.filter-bar .fb-checks label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text);user-select:none}
+.filter-bar .fb-checks input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;border-radius:4px}
+.filter-bar .fb-select{min-width:220px;height:40px;padding:0 36px 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6b6b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.filter-bar .fb-select:focus{border-color:var(--accent);outline:none}
+@media(max-width:600px){.filter-bar{flex-direction:column;align-items:stretch}.filter-bar .fb-select{min-width:100%}}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.chart-card h4{font-size:14px;font-weight:600;margin-bottom:14px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{font-size:12px;color:var(--text-m);width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.bar-track{flex:1;height:24px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.bar-val{font-size:12px;font-weight:600;color:var(--text);min-width:40px;text-align:right}
+.donut-wrap{display:flex;align-items:center;gap:20px;justify-content:center}
+.donut-legend{display:flex;flex-direction:column;gap:6px}
+.donut-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.donut-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+table th{font-size:12px}
+table td{font-size:14px}
+@media(max-width:768px){.charts-row{grid-template-columns:1fr}}
+@media(max-width:600px){.content{padding:16px}.ad-grid{grid-template-columns:1fr}.login-card{width:calc(100% - 32px);padding:28px}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand"><div style="width:60px;height:60px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin-bottom:12px">HW</div><h2>Client Portal</h2><p>Humming Web — Digital Marketing Agency</p></div>
+    <label>Email Address</label><input type="email" id="loginEmail" placeholder="your@email.com">
+    <label>Phone Number</label><input type="tel" id="loginPhone" placeholder="0413 540 028">
+    <div id="loginErr" class="login-err" style="display:none"></div>
+    <button class="btn btn-primary" style="width:100%;padding:12px 0;font-size:15px" id="loginBtn">Sign In</button>
+    <p style="font-size:12px;color:var(--text-d);text-align:center;margin-top:16px">Contact your account manager if you can't sign in</p>
+  </div>
+</div>
+<div id="portalShell" class="portal" style="display:none">
+  <div class="topbar">
+    <div class="topbar-brand"><div style="width:30px;height:30px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">HW</div><div class="topbar-text">Client Portal<span id="clientLabel"></span></div></div>
+    <div class="topbar-right"><span class="topbar-user" id="welcomeUser"></span><button class="topbar-signout" id="signoutBtn">Sign Out</button></div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+  <div class="content" id="mainContent"></div>
+</div>
+<div class="overlay" id="detailOverlay">
+  <div class="overlay-bg" id="overlayBg"></div>
+  <div class="panel"><div class="panel-hdr"><h3 id="panelTitle"></h3><button class="panel-close" id="panelCloseBtn">&#x2715;</button></div><div class="panel-body" id="panelBody"></div></div>
+</div>
+<script>
+var API='https://n8n.hummingweb.com.au/webhook';
+var EP={login:API+'/client-portal-login',data:API+'/client-portal-data',approve:API+'/client-portal-approve'};
+var TABS=[{id:'dashboard',label:'Dashboard'},{id:'ads',label:'My Ads'},{id:'performance',label:'Performance'}];
+var SM={Active:'green',Live:'green',Approved:'green',Paused:'orange','In Review':'orange',Draft:'gray',Completed:'blue',Planning:'blue',Churned:'red',Killed:'red',Rejected:'red','Changes Needed':'orange',Lead:'gray'};
+var client=null,sec='dashboard',clientData=null,adFilter='all',campFilter='',platFilter='all';
+var perfPlatFilter='all',perfCampFilter='';
+var dashReviewPlatFilter='all',dashCampFilter='';
+var RD={};function sr(o){RD[o.id]=o;return o.id;}function gr(id){return RD[id];}
+function toast(m,ok){if(ok===undefined)ok=true;var t=document.createElement('div');t.className='toast '+(ok?'toast-ok':'toast-err');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},2500);}
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('loginEmail').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.getElementById('loginPhone').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+document.getElementById('signoutBtn').addEventListener('click',doLogout);
+document.getElementById('overlayBg').addEventListener('click',closePanel);
+document.getElementById('panelCloseBtn').addEventListener('click',closePanel);
+
+function doLogin(){
+  var email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  var phone=document.getElementById('loginPhone').value.trim().replace(/\s/g,'');
+  var err=document.getElementById('loginErr');var btn=document.getElementById('loginBtn');
+  if(!email||!phone){err.textContent='Please enter both email and phone';err.style.display='block';return;}
+  btn.textContent='Signing in...';btn.disabled=true;err.style.display='none';
+  fetch(EP.login,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,phone:phone})})
+    .then(function(r){return r.json();})
+    .then(function(j){if(j.success&&j.client){client=j.client;showPortal();}else{err.textContent=j.error||'Invalid email or phone number';err.style.display='block';btn.textContent='Sign In';btn.disabled=false;}})
+    .catch(function(){err.textContent='Connection error. Please try again.';err.style.display='block';btn.textContent='Sign In';btn.disabled=false;});
+}
+function doLogout(){client=null;clientData=null;document.getElementById('portalShell').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('loginEmail').value='';document.getElementById('loginPhone').value='';document.getElementById('loginBtn').textContent='Sign In';document.getElementById('loginBtn').disabled=false;}
+function showPortal(){
+  document.getElementById('loginScreen').style.display='none';document.getElementById('portalShell').style.display='block';
+  document.getElementById('welcomeUser').textContent='Hi, '+(client.contactName||client.name);
+  document.getElementById('clientLabel').textContent=' \u2014 '+(client.businessName||client.name);
+  buildTabs();go('dashboard');loadClientData();
+}
+function buildTabs(){var nav=document.getElementById('navTabs');nav.innerHTML='';TABS.forEach(function(t){var b=document.createElement('button');b.className='nav-tab'+(t.id===sec?' active':'');b.textContent=t.label;b.setAttribute('data-tab',t.id);b.addEventListener('click',function(){go(this.getAttribute('data-tab'));});nav.appendChild(b);});}
+function go(s){sec=s;buildTabs();render();}
+function loadClientData(){fetch(EP.data+'?clientId='+encodeURIComponent(client.id)).then(function(r){return r.json();}).then(function(j){clientData=j;render();}).catch(function(e){console.error(e);});}
+function render(){var sy=window.scrollY;if(sec==='dashboard')renderDashboard();else if(sec==='ads')renderAds();else if(sec==='performance')renderPerformance();window.scrollTo(0,sy);}
+
+function bdg(s){if(!s)return'<span class="badge b-gray"><span class="dot"></span>\u2014</span>';var c=SM[s]||'gray';return'<span class="badge b-'+c+'"><span class="dot"></span>'+s+'</span>';}
+function dlr(v){return v!=null?'$'+Number(v).toLocaleString():'\u2014';}
+function pct(v){return v!=null?v+'%':'\u2014';}
+function nm(v){return v!=null?Number(v).toLocaleString():'\u2014';}
+function esc(s){if(!s)return'';var d=document.createElement('div');d.textContent=String(s);return d.innerHTML;}
+function mc(l,v,s){return'<div class="m-card"><div class="m-label">'+l+'</div><div class="m-val">'+v+'</div>'+(s?'<div class="m-sub">'+s+'</div>':'')+'</div>';}
+function fr(l,v){return'<div class="field"><div class="field-label">'+l+'</div><div class="field-val">'+(esc(v)||'\u2014')+'</div></div>';}
+function ldr(){return'<div class="loader-wrap"><div class="spinner"></div><div class="loader-text">Loading your data...</div></div>';}
+function openPanel(t,h){document.getElementById('panelTitle').textContent=t;document.getElementById('panelBody').innerHTML=h;document.getElementById('detailOverlay').classList.add('open');}
+function closePanel(){document.getElementById('detailOverlay').classList.remove('open');}
+
+/* ── Shared helpers ── */
+function getVisibleAds(){return(clientData.adcopy||[]).filter(function(a){return a.status!=='Draft'&&((a.primaryText&&a.primaryText.trim().length>0)||a.platform==='google');});}
+
+function buildAdsetCampMap(){
+  var map={},campaigns=clientData.campaigns||[],adsets=clientData.adsets||[];
+  campaigns.forEach(function(c){if(c.adSetIds)c.adSetIds.forEach(function(id){map[id]=c.name;});});
+  if(!Object.keys(map).length)adsets.forEach(function(as){if(as.campaignIds)as.campaignIds.forEach(function(cid){campaigns.forEach(function(c){if(c.id===cid)map[as.id]=c.name;});});});
+  if(!Object.keys(map).length&&campaigns.length===1)adsets.forEach(function(as){map[as.id]=campaigns[0].name;});
+  return map;
+}
+function tagAdsWithCampaign(ads){
+  var map=buildAdsetCampMap(),campaigns=clientData.campaigns||[];
+  ads.forEach(function(a){
+    a._campaign='';
+    if(a.adSetIds&&a.adSetIds.length){for(var j=0;j<a.adSetIds.length;j++){if(map[a.adSetIds[j]]){a._campaign=map[a.adSetIds[j]];break;}}}
+    if(!a._campaign&&a.campaignId){campaigns.forEach(function(c){if(c.id===a.campaignId)a._campaign=c.name;});}
+    if(!a._campaign&&a.campaignName)a._campaign=a.campaignName;
+    if(!a._campaign&&a.adGroupName)a._campaign=a.adGroupName;
+  });
+  return ads;
+}
+function applyPlatFilter(ads,pf){
+  if(pf==='meta')return ads.filter(function(a){return a.platform!=='google';});
+  if(pf==='google')return ads.filter(function(a){return a.platform==='google';});
+  return ads;
+}
+function filterBarHTML(platName,platCurrent,campAttr,campCurrent,ads){
+  var mt=ads.filter(function(a){return a.platform!=='google';}).length;
+  var gt=ads.filter(function(a){return a.platform==='google';}).length;
+  var platAds=applyPlatFilter(ads,platCurrent);
+  var cn={};platAds.forEach(function(a){if(a._campaign)cn[a._campaign]=true;});
+  var cl=Object.keys(cn).sort();
+  var h='<div class="filter-bar">';
+  if(mt&&gt){
+    h+='<div class="fb-group"><span class="fb-label">Filter by Platform</span><div class="fb-checks">';
+    h+='<label><input type="checkbox" data-plat-name="'+platName+'" value="google"'+(platCurrent==='google'?' checked':'')+'> Google</label>';
+    h+='<label><input type="checkbox" data-plat-name="'+platName+'" value="meta"'+(platCurrent==='meta'?' checked':'')+'> Meta</label>';
+    h+='<label><input type="checkbox" data-plat-name="'+platName+'" value="all"'+(platCurrent==='all'?' checked':'')+'> Both</label>';
+    h+='</div></div>';
+  }
+  h+='<div class="fb-group"><span class="fb-label">Select Campaign</span>';
+  h+='<select class="fb-select" data-'+campAttr+'="true"><option value="">All Campaigns</option>';
+  cl.forEach(function(c){h+='<option'+(campCurrent===c?' selected':'')+'>'+esc(c)+'</option>';});
+  h+='</select></div></div>';
+  return h;
+}
+function adCard(a){
+  var isR=a.status==='In Review',pt='';
+  if(a.platform==='google')pt='<span style="font-size:10px;padding:2px 8px;background:rgba(37,99,168,.1);color:#2563a8;border-radius:4px;font-weight:600;margin-left:6px;vertical-align:middle">GOOGLE '+(a.adType||'RSA')+'</span>';
+  var hook,hl;
+  if(a.platform==='google'){hook=a.headlines&&a.headlines.length?a.headlines.slice(0,3).map(function(h){return h.text}).join(' | '):'No headlines yet';hl=a.descriptions&&a.descriptions.length?a.descriptions[0].text:'';}
+  else{hook=a.hook||a.primaryText||'No copy yet';hl=a.headline||'';}
+  return'<div class="ad-card'+(isR?' review-card':'')+'" data-id="'+a.id+'"><div class="ad-card-hdr"><span class="ad-card-ref">'+esc(a.name)+pt+'</span>'+bdg(a.status)+'</div><div class="ad-card-body"><div class="ad-card-hook">'+esc(hook)+'</div>'+(hl?'<div class="ad-card-hl">\u275D '+esc(hl)+'</div>':'')+(a.ctaButton?'<span class="ad-card-cta">'+esc(a.ctaButton)+'</span>':'')+'</div><div class="ad-card-footer"><span class="ad-card-angle">'+esc(a.angle||'')+'</span><span style="font-size:12px;color:var(--text-d)">'+esc(a.imageRef?'Image: '+a.imageRef:'')+'</span></div></div>';
+}
+
+/* ── Event delegation ── */
+document.getElementById('mainContent').addEventListener('click',function(e){
+  var card=e.target.closest('.ad-card[data-id]');if(card)showAd(card.getAttribute('data-id'));
+  var sf=e.target.closest('.sf[data-status]');if(sf){adFilter=sf.getAttribute('data-status');render();}
+});
+document.getElementById('mainContent').addEventListener('change',function(e){
+  // Checkbox-based platform filter
+  if(e.target.hasAttribute('data-plat-name')){
+    var pn=e.target.getAttribute('data-plat-name');
+    var val=e.target.value;
+    // "Both" checkbox toggles all/none
+    if(val==='all'){
+      var newVal=e.target.checked?'all':'';
+    } else {
+      // Google or Meta clicked — treat as exclusive select or deselect
+      var newVal=e.target.checked?val:'all';
+    }
+    if(!newVal)newVal='all';
+    if(pn==='platFilter'){platFilter=newVal;campFilter='';adFilter='all';render();}
+    else if(pn==='dashReviewPlat'){dashReviewPlatFilter=newVal;render();}
+    else if(pn==='perfPlatFilter'){perfPlatFilter=newVal;perfCampFilter='';render();}
+    return;
+  }
+  if(e.target.hasAttribute('data-camp-filter')){campFilter=e.target.value;render();}
+  if(e.target.hasAttribute('data-perf-camp-filter')){perfCampFilter=e.target.value;render();}
+  if(e.target.hasAttribute('data-dash-camp-filter')){dashCampFilter=e.target.value;render();}
+});
+
+/* ══ Dashboard ══ */
+function renderDashboard(){
+  var el=document.getElementById('mainContent');
+  if(!clientData){el.innerHTML=ldr();return;}
+  var ads=tagAdsWithCampaign(getVisibleAds()),campaigns=clientData.campaigns||[];
+  var liveAds=ads.filter(function(a){return a.status==='Live';});
+  var reviewAds=ads.filter(function(a){return a.status==='In Review';});
+  var approvedAds=ads.filter(function(a){return a.status==='Approved';});
+  var liveCamp=campaigns.filter(function(c){return c.status==='Live';}).length;
+  function platSub(list){var m=list.filter(function(a){return a.platform!=='google';}).length;var g=list.filter(function(a){return a.platform==='google';}).length;var p=[];if(m)p.push(m+' Meta');if(g)p.push(g+' Google');return p.join(', ');}
+  var h='<div class="sec-hdr"><h2>Welcome back, '+esc(client.contactName||client.name)+'</h2><div class="sub">Here\u2019s an overview of your advertising with Humming Web</div></div>';
+  h+='<div class="metrics">'+mc('Live Ads',liveAds.length,platSub(liveAds)||'No live ads')+mc('Awaiting Review',reviewAds.length,reviewAds.length?platSub(reviewAds)||'Action needed':'All clear')+mc('Approved',approvedAds.length,platSub(approvedAds)||'None yet')+mc('Active Campaigns',liveCamp,campaigns.length+' total')+mc('Total Ads',ads.length,platSub(ads)||'No ads yet')+'</div>';
+  if(reviewAds.length>0){
+    var rl=reviewAds;
+    var fr2=applyPlatFilter(rl,dashReviewPlatFilter);
+    if(dashCampFilter)fr2=fr2.filter(function(a){return a._campaign===dashCampFilter;});
+    h+='<div style="margin-top:8px"><h3 style="font-size:22px;font-weight:600;margin-bottom:4px">\u26A0 Ads Awaiting Your Review ('+fr2.length+')</h3><p style="font-size:14px;color:var(--text-m);margin-bottom:14px">Pending items require approval before launching</p>';
+    h+=filterBarHTML('dashReviewPlat',dashReviewPlatFilter,'dash-camp-filter',dashCampFilter,rl);
+    h+='<div class="ad-grid">';
+    fr2.forEach(function(a){sr(a);h+=adCard(a);});
+    h+='</div></div>';
+  }
+  el.innerHTML=h;
+}
+
+/* ══ My Ads ══ */
+function renderAds(){
+  var el=document.getElementById('mainContent');
+  if(!clientData){el.innerHTML=ldr();return;}
+  var ads=tagAdsWithCampaign(getVisibleAds());
+  var pa=applyPlatFilter(ads,platFilter);
+  var ba=campFilter?pa.filter(function(a){return a._campaign===campFilter;}):pa;
+  var counts={all:ba.length};
+  var statuses=['In Review','Approved','Live','Paused','Killed','Rejected','Changes Needed'];
+  statuses.forEach(function(s){counts[s]=ba.filter(function(a){return a.status===s;}).length;});
+  var filtered=adFilter==='all'?ba:ba.filter(function(a){return a.status===adFilter;});
+  var h='<div class="sec-hdr"><h2>My Ads</h2><div class="sub">'+ads.length+' ad variations'+(filtered.length!==ads.length?' \u2014 showing '+filtered.length:'')+'</div></div>';
+  h+=filterBarHTML('platFilter',platFilter,'camp-filter',campFilter,ads);
+  h+='<div class="status-filters"><button class="sf'+(adFilter==='all'?' active':'')+'" data-status="all">All ('+counts.all+')</button>';
+  statuses.forEach(function(s){if(counts[s]>0)h+='<button class="sf'+(adFilter===s?' active':'')+'" data-status="'+s+'">'+s+' ('+counts[s]+')</button>';});
+  h+='</div>';
+  if(filtered.length){h+='<div class="ad-grid">';filtered.forEach(function(a){sr(a);h+=adCard(a);});h+='</div>';}
+  else h+='<div class="empty">No ads match your filters</div>';
+  el.innerHTML=h;
+}
+
+/* ══ Show Ad Panel ══ */
+function showAd(id){
+  var a=gr(id);if(!a)return;var h='';
+  if(a.platform==='google'){
+    h+=fr('Reference',a.name);
+    h+='<div class="field"><div class="field-label">Platform</div><div class="field-val"><span class="badge b-blue"><span class="dot"></span>Google '+(a.adType||'RSA')+'</span></div></div>';
+    h+='<div class="field"><div class="field-label">Status</div><div class="field-val">'+bdg(a.status)+'</div></div>';
+    if(a.headlines&&a.headlines.length){
+      h+='<div class="ad-preview"><div class="label">Headlines ('+a.headlines.length+' of 15)</div><div style="margin-bottom:12px">';
+      a.headlines.forEach(function(hl){var cc=hl.text.length>30?'color:var(--red)':'color:var(--text-d)';h+='<div style="display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:700;color:var(--text-d);font-family:monospace;min-width:28px">'+hl.code+'</span><span style="font-size:14px;flex:1">'+esc(hl.text)+'</span><span style="font-size:10px;'+cc+';white-space:nowrap">'+hl.text.length+'/30</span></div>';});
+      h+='</div>';
+      if(a.longHeadlines&&a.longHeadlines.length){h+='<div class="label" style="margin-top:14px">Long Headlines ('+a.longHeadlines.length+' of 5)</div>';a.longHeadlines.forEach(function(lh){var cc=lh.text.length>90?'color:var(--red)':'color:var(--text-d)';h+='<div style="display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:700;color:var(--text-d);font-family:monospace;min-width:34px">'+lh.code+'</span><span style="font-size:14px;flex:1">'+esc(lh.text)+'</span><span style="font-size:10px;'+cc+';white-space:nowrap">'+lh.text.length+'/90</span></div>';});}
+      h+='<div class="below" style="margin-top:14px"><div class="label" style="margin-bottom:8px">Descriptions ('+a.descriptions.length+' of 4)</div>';
+      a.descriptions.forEach(function(d){var mx=d.code==='D01'?60:90;var cc=d.text.length>mx?'color:var(--red)':'color:var(--text-d)';h+='<div style="display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:700;color:var(--text-d);font-family:monospace;min-width:28px">'+d.code+'</span><span style="font-size:13px;color:var(--text-m);flex:1">'+esc(d.text)+'</span><span style="font-size:10px;'+cc+';white-space:nowrap">'+d.text.length+'/'+mx+'</span></div>';});
+      h+='</div></div>';
+    }
+    if(a.feedback)h+=fr('Client Feedback',a.feedback);
+  } else {
+    h+=fr('Reference',a.name);h+=fr('Angle',a.angle);
+    h+='<div class="field"><div class="field-label">Status</div><div class="field-val">'+bdg(a.status)+'</div></div>';
+    h+='<div class="ad-preview"><div class="label">Ad Preview</div><div class="body">'+esc(a.primaryText||a.hook||'')+'</div><div class="below"><div class="hl">'+esc(a.headline)+'</div><div class="desc">'+esc(a.description)+'</div>'+(a.ctaButton?'<span class="cta-tag">'+esc(a.ctaButton)+'</span>':'')+'</div></div>';
+    h+=fr('Image Ref',a.imageRef);
+  }
+  if(a.status==='In Review'){
+    h+='<div class="approval-bar"><h4>Your Decision</h4><div class="approval-btns"><button class="btn btn-approve" id="btnApprove">\u2713 Approve</button><button class="btn btn-changes" id="btnChanges">\u270E Changes Needed</button><button class="btn btn-reject" id="btnReject">\u2717 Reject</button></div><textarea class="approval-feedback" id="approvalFeedback" placeholder=""></textarea><button class="btn btn-primary approval-submit" id="approvalSubmit">Submit Decision</button></div>';
+  }
+  openPanel(a.name||'Ad Details',h);
+  if(a.status==='In Review'){
+    var decision=null,fbEl=document.getElementById('approvalFeedback'),subEl=document.getElementById('approvalSubmit');
+    var btnA=document.getElementById('btnApprove'),btnC=document.getElementById('btnChanges'),btnR=document.getElementById('btnReject');
+    btnA.onclick=function(){decision='Approved';fbEl.classList.remove('show');subEl.classList.add('show');btnA.className='btn btn-approve selected';btnC.className='btn btn-changes dimmed';btnR.className='btn btn-reject dimmed';};
+    btnC.onclick=function(){decision='Changes Needed';fbEl.placeholder='Describe the changes you\u2019d like us to make...';fbEl.classList.add('show');subEl.classList.add('show');btnA.className='btn btn-approve dimmed';btnC.className='btn btn-changes selected';btnR.className='btn btn-reject dimmed';fbEl.focus();};
+    btnR.onclick=function(){decision='Rejected';fbEl.placeholder='Tell us why you\u2019d like to reject this ad...';fbEl.classList.add('show');subEl.classList.add('show');btnA.className='btn btn-approve dimmed';btnC.className='btn btn-changes dimmed';btnR.className='btn btn-reject selected';fbEl.focus();};
+    subEl.onclick=function(){if(!decision)return;subEl.textContent='Submitting...';subEl.disabled=true;
+      fetch(EP.approve,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adId:a.id,status:decision,feedback:fbEl.value||'',clientId:client.id})}).then(function(r){return r.json();}).then(function(j){if(j.success){closePanel();toast(decision==='Approved'?'Ad approved!':'Feedback submitted');clientData=null;loadClientData();}else{toast('Error submitting',false);subEl.textContent='Submit Decision';subEl.disabled=false;}}).catch(function(){toast('Connection error',false);subEl.textContent='Submit Decision';subEl.disabled=false;});
+    };
+  }
+}
+
+/* ══ Performance ══ */
+function renderPerformance(){
+  var el=document.getElementById('mainContent');
+  if(!clientData){el.innerHTML=ldr();return;}
+  var campaigns=clientData.campaigns||[],ads=tagAdsWithCampaign(getVisibleAds());
+  var fa=applyPlatFilter(ads,perfPlatFilter);
+  if(perfCampFilter)fa=fa.filter(function(a){return a._campaign===perfCampFilter;});
+  var fc=campaigns;
+  if(perfPlatFilter==='meta')fc=campaigns.filter(function(c){return(c.platform||'Meta Ads')==='Meta Ads';});
+  else if(perfPlatFilter==='google')fc=campaigns.filter(function(c){var p=c.platform||'';return p==='Google Search'||p==='Google PMax'||p==='Google Display';});
+  if(perfCampFilter)fc=fc.filter(function(c){return c.name===perfCampFilter;});
+  var ts=0,tc=0;fc.forEach(function(c){ts+=(c.totalSpend||0);tc+=(c.totalConversions||0);});
+  var h='<div class="sec-hdr"><h2>Performance</h2><div class="sub">How your ads are performing across all platforms</div></div>';
+  h+=filterBarHTML('perfPlatFilter',perfPlatFilter,'perf-camp-filter',perfCampFilter,ads);
+  h+='<div class="metrics">';
+  h+=mc('Ads',fa.length,fa.length!==ads.length?'filtered from '+ads.length+' total':'All platforms');
+  h+=mc('Total Spend',dlr(ts),'Filtered campaigns');
+  h+=mc('Total Conversions',nm(tc),'Filtered campaigns');
+  if(ts>0&&tc>0)h+=mc('Blended CPA',dlr(Math.round(ts/tc*100)/100),'Avg cost per conversion');
+  h+='</div>';
+  var wc=fa.filter(function(a){return a.ctr;}).sort(function(a,b){return(b.ctr||0)-(a.ctr||0);}),dc=wc.slice(0,10);
+  var sc2={};fa.forEach(function(a){var s=a.status||'Unknown';sc2[s]=(sc2[s]||0)+1;});var sk=Object.keys(sc2);
+  h+='<div class="charts-row"><div class="chart-card"><h4>CTR by Ad</h4>';
+  if(wc.length){var mx=dc[0].ctr||1;h+='<div class="bar-chart">';var bc2=['#1a8a5c','#2563a8','#7c3aed','#c27a00','#c0392b','#0891b2','#be185d','#4f46e5','#059669','#d97706'];
+    dc.forEach(function(a,i){var bw=Math.round((a.ctr/mx)*100);var pi=a.platform==='google'?'G\u00B7 ':'';h+='<div class="bar-row"><span class="bar-label" title="'+esc(a.name)+'">'+pi+esc(a.name)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+bw+'%;background:'+bc2[i%bc2.length]+'"></div></div><span class="bar-val">'+a.ctr+'%</span></div>';});
+    h+='</div>';}else h+='<div class="empty" style="padding:20px">No CTR data yet</div>';
+  h+='</div><div class="chart-card"><h4>Ads by Status</h4>';
+  if(sk.length){var tot=fa.length,cum=0;var dcs={Live:'#1a8a5c',Approved:'#2563a8','In Review':'#c27a00',Draft:'#999',Paused:'#c27a00',Killed:'#c0392b',Rejected:'#c0392b','Changes Needed':'#c27a00'};var segs='';
+    sk.forEach(function(s){var pv=sc2[s]/tot;var sa=cum*360,ea=(cum+pv)*360;var co=dcs[s]||'#999';var r=80,cx=100,cy=100;
+      var x1=cx+r*Math.cos((sa-90)*Math.PI/180),y1=cy+r*Math.sin((sa-90)*Math.PI/180);
+      var x2=cx+r*Math.cos((ea-90)*Math.PI/180),y2=cy+r*Math.sin((ea-90)*Math.PI/180);
+      if(pv>=.999)segs+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+co+'" stroke-width="28"/>';
+      else if(pv>.001)segs+='<path d="M'+x1+','+y1+' A'+r+','+r+' 0 '+(pv>.5?1:0)+',1 '+x2+','+y2+'" fill="none" stroke="'+co+'" stroke-width="28"/>';
+      cum+=pv;});
+    h+='<div class="donut-wrap"><svg width="280" height="280" viewBox="0 0 200 200">'+segs+'<text x="100" y="96" text-anchor="middle" font-size="28" font-weight="600" fill="#1a1a1a" font-family="Outfit">'+tot+'</text><text x="100" y="116" text-anchor="middle" font-size="12" fill="#6b6b6b" font-family="Outfit">total ads</text></svg><div class="donut-legend">';
+    sk.forEach(function(s){h+='<div class="donut-item"><span class="donut-dot" style="background:'+(dcs[s]||'#999')+'"></span>'+s+' ('+sc2[s]+')</div>';});
+    h+='</div></div>';}else h+='<div class="empty" style="padding:20px">No data</div>';
+  h+='</div></div>';
+  h+='<h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Campaigns</h3>';
+  if(fc.length){var ths='padding:10px 14px;text-align:left;font-weight:600;color:var(--text-m);text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface2)';var tds='padding:12px 14px;border-bottom:1px solid var(--border)';
+    h+='<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+ths+'">Campaign</th><th style="'+ths+'">Platform</th><th style="'+ths+'">Status</th><th style="'+ths+'">Budget</th><th style="'+ths+'">Spent</th><th style="'+ths+'">Conv</th></tr></thead><tbody>';
+    fc.forEach(function(c){var p=c.platform||'Meta Ads';var pb='';if(p==='Google Search')pb='<span class="badge b-blue"><span class="dot"></span>Search</span>';else if(p==='Google PMax')pb='<span class="badge b-blue"><span class="dot"></span>PMax</span>';else if(p==='Google Display')pb='<span class="badge b-blue"><span class="dot"></span>Display</span>';else pb='<span class="badge b-blue"><span class="dot"></span>Meta</span>';
+      h+='<tr><td style="'+tds+';font-weight:500">'+esc(c.name)+'</td><td style="'+tds+'">'+pb+'</td><td style="'+tds+'">'+bdg(c.status)+'</td><td style="'+tds+'">'+dlr(c.totalBudget)+'</td><td style="'+tds+'">'+dlr(c.totalSpend)+'</td><td style="'+tds+'">'+nm(c.totalConversions)+'</td></tr>';});
+    h+='</tbody></table></div></div>';}else h+='<div class="empty">No campaign data for current filters</div>';
+  var wp=fa.filter(function(a){return a.ctr||a.conversions;}).sort(function(a,b){return(b.ctr||0)-(a.ctr||0);});
+  if(wp.length){var ths2='padding:10px 14px;text-align:left;font-weight:600;color:var(--text-m);text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface2)';var tds2='padding:12px 14px;border-bottom:1px solid var(--border)';
+    h+='<h3 style="font-size:16px;font-weight:600;margin:24px 0 12px">Ad Performance</h3><div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+ths2+'">Ad</th><th style="'+ths2+'">Platform</th><th style="'+ths2+'">CTR</th><th style="'+ths2+'">CPA</th><th style="'+ths2+'">ROAS</th><th style="'+ths2+'">Conv</th></tr></thead><tbody>';
+    wp.forEach(function(a){var pb2=a.platform==='google'?'<span style="font-size:10px;padding:2px 6px;background:rgba(37,99,168,.1);color:#2563a8;border-radius:4px;font-weight:600">G</span>':'<span style="font-size:10px;padding:2px 6px;background:rgba(24,119,242,.1);color:#1877F2;border-radius:4px;font-weight:600">M</span>';
+      h+='<tr><td style="'+tds2+';font-family:monospace;font-size:13px">'+esc(a.name)+'</td><td style="'+tds2+'">'+pb2+'</td><td style="'+tds2+'">'+pct(a.ctr)+'</td><td style="'+tds2+'">'+dlr(a.cpa)+'</td><td style="'+tds2+'">'+(a.roas?a.roas+'x':'\u2014')+'</td><td style="'+tds2+'">'+nm(a.conversions)+'</td></tr>';});
+    h+='</tbody></table></div></div>';}
+  el.innerHTML=h;
+}
+</script>
+</body></html>
